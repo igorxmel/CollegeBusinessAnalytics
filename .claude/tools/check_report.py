@@ -18,6 +18,8 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 REPORTS = {
     "1": Path("Task 1st Deep Interview Guide") / "Solution" / "Отчёт по ПР №1.docx",
     "2": Path("Task 2nd Deep Interview Case") / "Solution" / "Отчёт по ПР №2.docx",
+    "3": Path("Task 3rd Startup Market Research") / "Solution" / "Отчёт по ПР №3.docx",
+    "4": Path("Task 4th Project Risk Management") / "Solution" / "Отчёт по ПР №4.docx",
 }
 
 # Номер работы первым аргументом, по умолчанию первая.
