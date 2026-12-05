@@ -8,6 +8,8 @@ import sys
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.shared import Cm
 from PIL import Image, ImageDraw, ImageFont
 import build_report as format_report
@@ -29,6 +31,15 @@ def new_report(number, data):
         format_report.para(doc, text)
     section(doc, "3", "Выполненное задание")
     return doc
+
+def add_source(paragraph, label, url):
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), paragraph.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
+    run = paragraph.add_run(label)
+    run.underline = True
+    link.append(run._r)
+    paragraph._p.append(link)
+
 
 def text(doc, *lines):
     for line in lines:
@@ -74,8 +85,10 @@ def market():
     table(doc, 3, "Сравнение конкурентов", ["Критерий", "Спортмастер", "Street Beat", "Dream Sneakers"], d["competitors"], [2.5,4.6,4.6,4.8])
     format_report.blank(doc)
     text(doc, "Источники сравнения, дата обращения 21.11.2026")
-    for i, url in enumerate(d["sources"], 1):
-        text(doc, f"[{i}] {url}")
+    names = ('Спортмастер — каталог кроссовок Demix', 'Street Beat — карточка модели SNKM10080-090')
+    for i, (name, url) in enumerate(zip(names, d["sources"], strict=True), 1):
+        paragraph = format_report.para(doc, f"[{i}] ")
+        add_source(paragraph, name, url)
     subsection(doc, 5, "Анализ данных и решение о запуске")
     text(doc, "SWOT-анализ приведён в таблице 4, решения по итогам оценки в таблице 5.")
     table(doc, 4, "SWOT-анализ", ["Группа", "Фактор"], d["swot"], [4.8,11.7])
